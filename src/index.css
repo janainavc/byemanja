@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: 'Billa Mount';
+  src: url('/fonts/BillaMount.woff2') format('woff2'),
+       url('/fonts/BillaMount.woff') format('woff'),
+       url('/fonts/BillaMount.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-display: "Billa Mount", cursive;
+  --font-serif: "Cormorant Garamond", serif;
+  --font-sans: "Lato", sans-serif;
+  
+  --color-brand-black: #0A0A0A;
+  --color-brand-white: #FFFFFF;
+  --color-brand-gray: #F5F5F5;
+  --color-brand-border: rgba(10, 10, 10, 0.1);
+}
+
+:root {
+  --brand-black: #0A0A0A;
+  --brand-white: #FFFFFF;
+  --brand-border: rgba(10, 10, 10, 0.1);
+  --transition-smooth: cubic-bezier(0.21, 0.47, 0.32, 0.98);
+}
+
+@layer base {
+  body {
+    @apply bg-brand-white text-brand-black font-sans antialiased selection:bg-brand-black selection:text-brand-white;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    letter-spacing: 0.01em;
+    line-height: 1.1;
+  }
+
+  h1 {
+    font-size: clamp(4rem, 10vw, 9rem);
+  }
+
+  h2 {
+    font-size: clamp(2.5rem, 5vw, 5rem);
+  }
+}
+
+@layer utilities {
+  .font-display-quote {
+    @apply font-display;
+    font-size: clamp(1.8rem, 3vw, 3rem);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    letter-spacing: 0.01em;
+    line-height: 1.1;
+  }
+  .grain-overlay {
+    position: relative;
+  }
+  
+  .grain-overlay::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.05;
+    background-image: url("https://grainy-gradients.vercel.app/noise.svg");
+    filter: contrast(150%) brightness(1000%);
+  }
+
+  .masonry-grid {
+    column-count: 1;
+    column-gap: 1.5rem;
+  }
+  @media (min-width: 768px) {
+    .masonry-grid {
+      column-count: 2;
+    }
+  }
+  @media (min-width: 1024px) {
+    .masonry-grid {
+      column-count: 3;
+    }
+  }
+  .masonry-item {
+    break-inside: avoid;
+    margin-bottom: 1.5rem;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
