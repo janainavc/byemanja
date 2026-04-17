@@ -22,6 +22,9 @@ export const Header = () => {
 export const Footer = () => {
   return (
     <footer className="py-24 px-8 border-t border-brand-border bg-brand-white">
+      <div className="max-w-7xl mx-auto mb-20 text-center">
+        <div className="klaviyo-form-SkRciX"></div>
+      </div>
       <div className="max-w-7xl mx-auto grid md:grid-cols-4 gap-12 items-start">
         <div className="space-y-6">
           <h2 className="text-3xl">Byemanja</h2>
