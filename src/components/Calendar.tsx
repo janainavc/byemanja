@@ -60,8 +60,8 @@ export const Calendar: React.FC<CalendarProps> = ({
       </div>
 
       <div className="grid grid-cols-7 gap-y-4 text-center">
-        {["S", "M", "T", "W", "T", "F", "S"].map(d => (
-          <span key={d} className="text-[10px] font-sans tracking-widest uppercase opacity-40 mb-2">{d}</span>
+        {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => (
+          <span key={`${d}-${i}`} className="text-[10px] font-sans tracking-widest uppercase opacity-40 mb-2">{d}</span>
         ))}
         
         {days.map((date, i) => {

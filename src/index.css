@@ -11,9 +11,9 @@
 }
 
 @theme {
-  --font-display: "Billa Mount", cursive;
-  --font-serif: "Cormorant Garamond", serif;
-  --font-sans: "Lato", sans-serif;
+  --font-display: "Helvetica Neue", "Helvetica", "Arial", sans-serif;
+  --font-serif: "Helvetica Neue", "Helvetica", "Arial", sans-serif;
+  --font-sans: "Helvetica Neue", "Helvetica", "Arial", sans-serif;
   
   --color-brand-black: #0A0A0A;
   --color-brand-white: #FFFFFF;

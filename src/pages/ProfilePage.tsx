@@ -1,25 +1,51 @@
 import React, { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
-import { Star, MapPin, Languages, Clock, Camera, Check, X, ChevronLeft, ChevronRight } from "lucide-react";
+import { Star, MapPin, Languages, Clock, Camera, Check, X, ChevronLeft, ChevronRight, Heart } from "lucide-react";
 import { PHOTOGRAPHERS, Photographer } from "../data";
 import { Calendar } from "../components/Calendar";
+import { useApp } from "../context/AppContext";
 
 export const ProfilePage = () => {
   const { name } = useParams();
   const [photographer, setPhotographer] = useState<Photographer | null>(null);
   const [activeGalleryFilter, setActiveGalleryFilter] = useState("All");
-  const [lightboxImage, setLightboxImage] = useState<string | null>(null);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const { favorites, toggleFavorite } = useApp();
 
   useEffect(() => {
-    const found = PHOTOGRAPHERS.find(p => p.name.toLowerCase().replace(' ', '-') === name);
+    const found = PHOTOGRAPHERS.find(p => p.name.toLowerCase().split(' ').join('-') === name);
     if (found) setPhotographer(found);
     window.scrollTo(0, 0);
   }, [name]);
 
   if (!photographer) return null;
 
-  const galleryFilters = ["All", "Portrait", "Wedding", "Street", "Event"];
+  const categories = ["All", ...Array.from(new Set(photographer.portfolio.map(item => item.category)))];
+
+  const filteredPortfolio = activeGalleryFilter === "All" 
+    ? photographer.portfolio 
+    : photographer.portfolio.filter(item => item.category === activeGalleryFilter);
+
+  const handlePrevImage = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (lightboxIndex !== null) {
+      const nextIndex = lightboxIndex === 0 ? filteredPortfolio.length - 1 : lightboxIndex - 1;
+      setLightboxIndex(nextIndex);
+    }
+  };
+
+  const handleNextImage = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (lightboxIndex !== null) {
+      const nextIndex = lightboxIndex === filteredPortfolio.length - 1 ? 0 : lightboxIndex + 1;
+      setLightboxIndex(nextIndex);
+    }
+  };
+
+  const openLightbox = (index: number) => {
+    setLightboxIndex(index);
+  };
 
   return (
     <div className="min-h-screen bg-brand-white">
@@ -28,7 +54,7 @@ export const ProfilePage = () => {
         <img 
           src={photographer.heroImage} 
           alt={photographer.name} 
-          className="w-full h-full object-cover grayscale"
+          className="w-full h-full object-cover grayscale transition-all duration-1000 hover:grayscale-0"
           referrerPolicy="no-referrer"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-brand-black/80 via-transparent to-transparent" />
@@ -43,13 +69,22 @@ export const ProfilePage = () => {
               <span>{photographer.rating}</span>
             </div>
           </div>
-          <h1 className="leading-none">{photographer.name}</h1>
+          <div className="flex items-center space-x-4">
+            <h1 className="text-7xl md:text-9xl leading-none">{photographer.name}</h1>
+            <button 
+              onClick={() => toggleFavorite(photographer.name)}
+              className="mt-4 hover:scale-110 transition-transform"
+              aria-label="Toggle favorite"
+            >
+              <Heart className={favorites.includes(photographer.name) ? "fill-brand-white" : ""} size={48} strokeWidth={1} />
+            </button>
+          </div>
           <div className="flex flex-wrap gap-4">
             <span className="text-sm font-sans tracking-widest uppercase opacity-70 flex items-center gap-2">
               <MapPin size={14} /> {photographer.city}
             </span>
             <span className="text-sm font-sans tracking-widest uppercase opacity-70 border border-brand-white/20 px-3 py-1 rounded-full">
-              {photographer.specialty}
+              {photographer.specialties.join(" / ")}
             </span>
           </div>
         </div>
@@ -60,7 +95,7 @@ export const ProfilePage = () => {
         <div className="space-y-12">
           <div className="space-y-6">
             <h4 className="text-[10px] font-sans tracking-widest uppercase opacity-40">The Artist</h4>
-            <p className="text-3xl font-serif italic leading-relaxed text-brand-black/80">
+            <p className="text-3xl font-sans italic leading-relaxed text-brand-black/80">
               {photographer.bio}
             </p>
           </div>
@@ -103,7 +138,7 @@ export const ProfilePage = () => {
           <div className="flex flex-col md:flex-row justify-between items-center mb-16 space-y-8 md:space-y-0">
             <h2 className="text-5xl">Portfolio</h2>
             <div className="flex flex-wrap justify-center gap-4">
-              {galleryFilters.map(f => (
+              {categories.map(f => (
                 <button 
                   key={f}
                   onClick={() => setActiveGalleryFilter(f)}
@@ -119,7 +154,7 @@ export const ProfilePage = () => {
           </div>
 
           <div className="masonry-grid">
-            {photographer.portfolio.map((img, i) => (
+            {filteredPortfolio.map((item, i) => (
               <motion.div 
                 key={i}
                 initial={{ opacity: 0, y: 20 }}
@@ -127,12 +162,12 @@ export const ProfilePage = () => {
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
                 className="masonry-item group relative cursor-zoom-in overflow-hidden rounded-xl"
-                onClick={() => setLightboxImage(img)}
+                onClick={() => openLightbox(i)}
               >
                 <img 
-                  src={img} 
-                  alt={`Portfolio ${i}`} 
-                  className="w-full grayscale transition-transform duration-700 group-hover:scale-110"
+                  src={item.url} 
+                  alt={`${item.category} ${i}`} 
+                  className="w-full transition-transform duration-700 group-hover:scale-110"
                   referrerPolicy="no-referrer"
                 />
                 <div className="absolute inset-0 border-0 group-hover:border-[12px] border-brand-white/10 transition-all duration-500" />
@@ -160,7 +195,7 @@ export const ProfilePage = () => {
                 <p className="text-sm font-sans tracking-widest uppercase opacity-50">{pkg.duration}</p>
               </div>
               <p className="text-4xl">€{pkg.price}</p>
-              <ul className="space-y-4 text-sm font-serif italic opacity-70">
+              <ul className="space-y-4 text-sm font-sans italic opacity-70">
                 <li>• {pkg.photos}</li>
                 <li>• Online gallery</li>
                 <li>• High-res downloads</li>
@@ -202,31 +237,59 @@ export const ProfilePage = () => {
 
       {/* Lightbox */}
       <AnimatePresence>
-        {lightboxImage && (
+        {lightboxIndex !== null && (
           <motion.div 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] bg-brand-black flex items-center justify-center p-8"
+            onClick={() => setLightboxIndex(null)}
+            className="fixed inset-0 z-[100] bg-brand-black flex items-center justify-center p-8 bg-opacity-95 backdrop-blur-md"
           >
             <button 
-              onClick={() => setLightboxImage(null)}
-              className="absolute top-8 right-8 text-brand-white hover:opacity-50 transition-opacity"
+              onClick={() => setLightboxIndex(null)}
+              aria-label="Close lightbox"
+              className="absolute top-8 right-8 text-brand-white hover:opacity-50 transition-opacity z-[110] p-2"
             >
               <X size={32} />
             </button>
-            <button className="absolute left-8 top-1/2 -translate-y-1/2 text-brand-white hover:opacity-50 transition-opacity">
+            
+            <button 
+              aria-label="Previous image"
+              onClick={handlePrevImage}
+              className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 text-brand-white hover:opacity-50 transition-opacity z-[110] p-2"
+            >
               <ChevronLeft size={48} strokeWidth={1} />
             </button>
-            <button className="absolute right-8 top-1/2 -translate-y-1/2 text-brand-white hover:opacity-50 transition-opacity">
+            
+            <button 
+              aria-label="Next image"
+              onClick={handleNextImage}
+              className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 text-brand-white hover:opacity-50 transition-opacity z-[110] p-2"
+            >
               <ChevronRight size={48} strokeWidth={1} />
             </button>
-            <img 
-              src={lightboxImage} 
-              alt="Lightbox" 
-              className="max-w-full max-h-full object-contain grayscale"
-              referrerPolicy="no-referrer"
-            />
+            
+            <motion.div
+              key={lightboxIndex}
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.3 }}
+              className="relative max-w-full max-h-full flex flex-col items-center"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <img 
+                src={filteredPortfolio[lightboxIndex].url} 
+                alt="Lightbox" 
+                className="max-w-full max-h-[85vh] object-contain shadow-2xl"
+                referrerPolicy="no-referrer"
+              />
+              <div className="mt-6 flex flex-col items-center space-y-1">
+                <p className="text-[10px] font-sans tracking-[0.3em] uppercase text-brand-white/40">
+                  {filteredPortfolio[lightboxIndex].category} — {lightboxIndex + 1} / {filteredPortfolio.length}
+                </p>
+                <div className="w-12 h-[1px] bg-brand-white/20" />
+              </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

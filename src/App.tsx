@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useRef } from "react";
+import React, { useRef, useEffect } from "react";
 import { BrowserRouter as Router, Routes, Route, Link, useLocation } from "react-router-dom";
 import { motion, useScroll, useTransform } from "motion/react";
 import { Search, Calendar, ArrowRight, User } from "lucide-react";
@@ -11,6 +11,15 @@ import { Header, Footer, PageTransition } from "./components/Layout";
 import { ExplorePage } from "./pages/ExplorePage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { BookingPage } from "./pages/BookingPage";
+import { JournalPage } from "./pages/JournalPage";
+import { JournalPostPage } from "./pages/JournalPostPage";
+import { AboutPage } from "./pages/AboutPage";
+import { PrivacyPage } from "./pages/PrivacyPage";
+import { TermsPage } from "./pages/TermsPage";
+import { ReservationsPage } from "./pages/ReservationsPage";
+import { FavoritesPage } from "./pages/FavoritesPage";
+import { ScrollToTop } from "./components/ScrollToTop";
+import { AppProvider } from "./context/AppContext";
 
 const FadeInWhenVisible = ({ children, delay = 0 }: { children: React.ReactNode; delay?: number; key?: React.Key }) => {
   return (
@@ -126,21 +135,51 @@ const HomePage = () => {
   );
 };
 
+const KlaviyoTracker = () => {
+  const location = useLocation();
+
+  useEffect(() => {
+    // Notify Klaviyo of page changes for SPA navigation
+    const klaviyo = (window as any).klaviyo;
+    if (klaviyo && typeof klaviyo.push === 'function') {
+      // Modern Klaviyo tracking
+      klaviyo.push(['track', 'Viewed Page', {
+        PageName: document.title,
+        URL: window.location.href,
+        Path: location.pathname
+      }]);
+    }
+  }, [location]);
+
+  return null;
+};
+
 export default function App() {
   return (
-    <Router>
-      <div className="min-h-screen bg-brand-white">
-        <Header />
-        <PageTransition>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/photographers" element={<ExplorePage />} />
-            <Route path="/photographer/:name" element={<ProfilePage />} />
-            <Route path="/book" element={<BookingPage />} />
-          </Routes>
-        </PageTransition>
-        <Footer />
-      </div>
-    </Router>
+    <AppProvider>
+      <Router>
+        <ScrollToTop />
+        <KlaviyoTracker />
+        <div className="min-h-screen bg-brand-white">
+          <Header />
+          <PageTransition>
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/photographers" element={<ExplorePage />} />
+              <Route path="/photographer/:name" element={<ProfilePage />} />
+              <Route path="/book" element={<BookingPage />} />
+              <Route path="/journal" element={<JournalPage />} />
+              <Route path="/journal/:slug" element={<JournalPostPage />} />
+              <Route path="/about" element={<AboutPage />} />
+              <Route path="/privacy" element={<PrivacyPage />} />
+              <Route path="/terms" element={<TermsPage />} />
+              <Route path="/reservations" element={<ReservationsPage />} />
+              <Route path="/favorites" element={<FavoritesPage />} />
+            </Routes>
+          </PageTransition>
+          <Footer />
+        </div>
+      </Router>
+    </AppProvider>
   );
 }
